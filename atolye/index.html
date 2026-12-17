@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proje Yazım Atölyesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* VOICE everyday work tool for school coordinators: calm, clear, Turkish
+   IDEA the Erasmus+ e-Form itself, as a tabbed application folder
+   PICTURE the live form with section index, and the grant figure growing as the budget is filled
+   COLOUR EU blue field, white sheet, yellow accent for the grant figure and progress
+   TYPE Figtree for titles and figures, Source Sans 3 for text
+   LAYOUT blue band with type tabs; below, index left and form right; budget with result beside inputs; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1230);--ink:light-dark(#111a33,#e8ecf8);--soft:light-dark(#5a6482,#9aa6c6);--blue:#0d2f8f;--blue2:light-dark(#e9eefb,#14204a);--line:light-dark(#d8deec,#26325c);--sun:#ffcc00;--ok:light-dark(#137a3f,#5fd38d);--warn:light-dark(#b3261e,#ff8a80);--card:light-dark(#f6f8fd,#0f1a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:Figtree,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:28px 0 0}
+.top .who{font-size:15px;opacity:.85}
+.top h1{font-size:clamp(32px,5vw,48px);margin:6px 0 10px;text-wrap:balance}
+.top p{max-width:68ch;margin:0 0 22px;opacity:.92}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tab{background:rgba(255,255,255,.08);border:0;border-radius:12px 12px 0 0;color:#fff;text-align:left;padding:14px 16px 16px;min-height:44px}
+.tab b{display:block;font:800 clamp(18px,2.4vw,24px)/1.1 Figtree,sans-serif}
+.tab span{font-size:14px;opacity:.85;display:block;margin-top:4px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab[aria-selected=true] span{color:var(--soft);opacity:1}
+.secsw{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.12);border-radius:99px;padding:4px;margin:0 0 16px;gap:4px}
+.secsw button{border:0;background:none;color:#fff;border-radius:99px;padding:8px 16px;min-height:40px;font-size:15px;font-weight:600}
+.secsw button[aria-pressed=true]{background:var(--sun);color:#10184a}
+@media(max-width:600px){.tab span{display:none}.tab{padding:12px}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="who">Fethiye İlçe Millî Eğitim Müdürlüğü · Erasmus+ okul koordinatörleri için · <a href="https://fethiye-mem.github.io/hibe-panosu/" style="color:#fff">AB Hibe Panosu</a></div>
+  <h1>Proje Yazım Atölyesi</h1>
+  <p>e-Form sorularını sırasıyla görün, cevaplarınızı karakter sayacıyla yazın, her soru için hazır yapay zekâ komutunu kopyalayın ve hibe tutarını 2027 Program Rehberi oranlarıyla hesaplayın. Yazdıklarınız yalnızca bu tarayıcıda saklanır.</p>
+  <div class="secsw" id="secsw"><button data-sec="SCH">Okul eğitimi</button><button data-sec="VET">Mesleki eğitim (meslek liseleri)</button></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+ </div>
+</header>
+
+<style>
+.meta{display:flex;flex-wrap:wrap;gap:8px 24px;padding:18px 0 6px;color:var(--soft);font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);margin:16px 0}
+.panel h2{font-size:24px;margin-bottom:6px}
+.sub{color:var(--soft);font-size:15px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label.f{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;line-height:1.5}
+details.prof summary{cursor:pointer;font:700 20px Figtree,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+details.prof summary::after{content:"Aç";font:600 15px "Source Sans 3",sans-serif;color:var(--blue2);background:var(--blue);padding:6px 14px;border-radius:99px}
+:root[data-theme=dark] details.prof summary::after{color:#fff}
+details.prof[open] summary::after{content:"Kapat"}
+</style>
+<main class="wrap">
+ <div class="meta" id="meta"></div>
+
+ <details class="panel prof" id="profBox">
+  <summary>Kurum ve proje bilgileriniz</summary>
+  <p class="sub" style="margin-top:10px">Buraya yazdıklarınız her sorunun yapay zekâ komutuna eklenir. Böylece taslak sizin okulunuzun belgelerinden yola çıkar. SWOT analizinizden ve stratejik planınızdan ilgili kısımları yapıştırın; kişisel veri (öğrenci adı, TC no) koymayın.</p>
+  <div class="grid2">
+   <div><label class="f" for="p_name">Okul adı ve ili/ilçesi</label><input type="text" id="p_name" data-p="name" placeholder="Okulunuzun tam adı, Fethiye / Muğla"></div>
+   <div><label class="f" for="p_lang">Cevap dili</label><select id="p_lang" data-p="lang"><option>Türkçe</option><option>İngilizce</option></select></div>
+   <div><label class="f" for="p_prof">Kurum profili (öğrenci ve öğretmen sayısı, kademe, çevre)</label><textarea id="p_prof" data-p="prof" rows="4"></textarea></div>
+   <div><label class="f" for="p_swot">SWOT analizi / ihtiyaçlar</label><textarea id="p_swot" data-p="swot" rows="4"></textarea></div>
+   <div><label class="f" for="p_plan">Stratejik plan hedefleri</label><textarea id="p_plan" data-p="plan" rows="4"></textarea></div>
+   <div><label class="f" for="p_idea">Proje fikri (konu, ortak ülkeler, faaliyetler)</label><textarea id="p_idea" data-p="idea" rows="4"></textarea></div>
+  </div>
+ </details>
+</main>
+
+<style>
+.work{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start;margin-top:8px}
+.idx{position:sticky;top:12px}
+.idx h3{font-size:15px;color:var(--soft);font-family:"Source Sans 3",sans-serif;letter-spacing:0;font-weight:600;margin:0 0 8px}
+.idx a{display:flex;justify-content:space-between;gap:8px;text-decoration:none;padding:9px 12px;border-radius:8px;font-size:15px;line-height:1.3}
+.idx a:hover{background:var(--blue2)}
+.idx a small{color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.idx a.done small{color:var(--ok);font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0 14px}
+.bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.idx{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}.idx nav{display:flex;overflow-x:auto;gap:6px}.idx nav a{flex:none;border:1px solid var(--line)}.idx h3,.idx .bar{display:none}}
+.sec{margin-bottom:36px}
+.sec>h2{font-size:clamp(24px,3vw,30px)}
+.crit{color:var(--soft);font-size:15px;margin:6px 0 14px}
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q h3{font:600 17px/1.4 "Source Sans 3",sans-serif;letter-spacing:0}
+.q .en{color:var(--soft);font-size:14px;margin:2px 0 8px;font-style:italic}
+.q .tip{font-size:15px;margin:0 0 10px;padding-left:12px;border-left:3px solid var(--sun)}
+.q .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cnt{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt.over{color:var(--warn);font-weight:600}
+.btn{border:1px solid var(--blue);background:transparent;color:inherit;border-radius:99px;padding:8px 16px;min-height:44px;font-size:15px;font-weight:600}
+.btn:hover{background:var(--blue2)}
+.btn.solid{background:var(--blue);color:#fff}
+.btn.solid:hover{background:#0a2470}
+.sec.info{border:1px dashed var(--line);border-radius:12px;padding:14px 18px;margin-bottom:24px}
+.sec.info>h2{font-size:20px}
+.sec.info .crit{margin-bottom:0}
+.sec.info a.btn{display:inline-flex;align-items:center;text-decoration:none;margin-top:12px}
+.idx a.inf{color:var(--soft)}
+</style>
+<section class="wrap work">
+ <aside class="idx"><h3>Başvuru bölümleri</h3><div class="bar"><i id="prog"></i></div><nav id="idx"></nav></aside>
+ <div id="form"></div>
+</section>
+
+<style>
+.bud{background:var(--blue2);padding:clamp(24px,4vw,48px) 0;margin-top:12px}
+.bud h2{font-size:clamp(28px,3.6vw,40px)}
+.bwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:18px}
+@media(max-width:900px){.bwrap{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+.res{background:var(--blue);color:#fff;border-radius:16px;padding:22px;position:sticky;top:12px}
+.res .lbl{font-size:15px;opacity:.85}
+.fig-n{font-size:clamp(40px,6vw,60px);font-weight:800;color:var(--sun);white-space:nowrap;font-variant-numeric:tabular-nums;margin:4px 0 14px}
+.brk{display:grid;gap:8px;font-size:15px}
+.brk div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.brk em{grid-column:1/-1;height:6px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;font-style:normal}
+.brk em i{display:block;height:100%;background:var(--sun)}
+.brk b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.warnbox{margin-top:14px;font-size:15px;background:rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.flow{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.flow .fh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.flow .fh b{font:700 18px Figtree,sans-serif}
+.fg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fg .w2{grid-column:span 2}
+@media(max-width:720px){.fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fg label{font-size:14px;font-weight:600;display:block;margin-bottom:3px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px}
+.ftot{margin-top:10px;font-size:15px;color:var(--soft)}
+.ftot b{color:var(--ink);font-variant-numeric:tabular-nums}
+.x{border:0;background:none;color:var(--warn);font-weight:600;min-height:44px;padding:0 8px}
+.scroll{overflow-x:auto}
+table.rt{border-collapse:collapse;width:100%;font-size:15px;background:var(--bg)}
+.rt th,.rt td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+.rt td input{min-height:40px;padding:6px 8px;max-width:110px;text-align:right}
+.rt .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:15px;color:var(--soft)}
+</style>
+<section class="bud" id="budSec">
+ <div class="wrap">
+  <h2 id="budTitle">Bütçe</h2>
+  <p class="sub" id="budSub"></p>
+  <div class="bwrap"><div id="budIn"></div><aside class="res" id="res"></aside></div>
+ </div>
+</section>
+
+<style>
+.end{padding:clamp(28px,4vw,56px) 0}
+.end .acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.end h2{font-size:clamp(26px,3vw,34px)}
+.src{columns:2 320px;gap:28px;font-size:15px;padding-left:18px}
+.src li{margin-bottom:6px;break-inside:avoid}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+</style>
+<section class="wrap end">
+ <h2>Taslağı dışarı alın</h2>
+ <p class="sub">Word dosyası cevaplarınızı ve bütçe özetini e-Form sırasıyla içerir. Dosya .docx olarak iner ve doğrudan Word'de açılır. İndirme engellenirse "Tümünü kopyala" ile metni Word'e yapıştırabilirsiniz.</p>
+ <div class="acts">
+  <button class="btn solid" id="dlDoc">Word olarak indir</button>
+  <button class="btn" id="cpAll">Tümünü kopyala</button>
+  <button class="btn" id="clr">Bu türdeki cevapları temizle</button>
+ </div>
+ <h2 style="font-size:24px;margin-top:28px">Kaynaklar ve dikkat edilecekler</h2>
+ <ul class="src">
+  <li>Oranlar <a href="https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-1/mobility-school">2027 Program Rehberi, okul eğitimi hareketliliği</a> sayfasından alınmıştır. <a href="https://erasmus-plus.ec.europa.eu/sites/default/files/2026-11/programme-guide-erasmus-27_en.pdf">Rehberin tamamı (PDF)</a>.</li>
+  <li>Günlük bireysel destek tutarları Türkiye Ulusal Ajansı'nın 2027 tutarlarıdır (e-Formdan okundu, Aralık 2026). Personel: 153 / 135 / 118 €; okul öğrencileri: 85 / 74 / 64 €; mesleki eğitim öğrencileri: 121 / 105 / 88 € (1. / 2. / 3. ülke grubu).</li>
+  <li>Mesafe, gönderen kurumun bulunduğu yerden ev sahibi kuruma tek yön ölçülür: <a href="http://ec.europa.eu/programmes/erasmus-plus/tools/distance_en.htm">Avrupa Komisyonu mesafe hesaplayıcısı</a>.</li>
+  <li>Bölüm sırası ve soru metinleri 2027 e-Formlarından (KA122-SCH, KA122-VET, KA210-SCH, KA210-VET) alınmıştır; bölümler formun sol menüsündeki sırayla dizilmiştir. Kesik çizgili bölümlerde yazılacak metin yoktur, formda yalnızca seçim ve onay yapılır. Başvuruyu her zaman resmi formda tamamlayın.</li>
+    <li>Başvuru takvimi ve diğer çağrılar için <a href="https://fethiye-mem.github.io/hibe-panosu/">Fethiye AB Hibe Panosu</a>; resmi duyurular için <a href="https://www.ua.gov.tr">Türkiye Ulusal Ajansı</a>.</li>
+  <li>Yapay zekâ taslağı yalnızca başlangıçtır: rakamları, tarihleri ve kurum bilgilerini kontrol edip kendi cümlelerinizle düzeltin.</li>
+ </ul>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const L=5000;
+const G={
+ 1:"1. grup: Almanya, Avusturya, Belçika, Danimarka, Finlandiya, Fransa, Hollanda, İrlanda, İsveç, İsviçre, İtalya, İzlanda, Lihtenştayn, Lüksemburg, Norveç, Birleşik Krallık",
+ 2:"2. grup: Çekya, Estonya, GKRY, İspanya, Letonya, Malta, Portekiz, Slovakya, Slovenya, Yunanistan",
+ 3:"3. grup: Bulgaristan, Hırvatistan, Kuzey Makedonya, Litvanya, Macaristan, Polonya, Romanya, Sırbistan"};
+const BANDS=[["10–99 km",56,28],["100–499 km",285,211],["500–1.999 km",417,309],["2.000–2.999 km",535,395],["3.000–3.999 km",785,580],["4.000–7.999 km",1180,1180],["8.000 km ve üzeri",1735,1735]];
+const ACTS={SCH:{js:["İşbaşı gözlem (personel, 2–60 gün)",350,"s"],tt:["Öğretme görevlendirmesi (personel)",350,"s"],co:["Kurs ve eğitim (personel, 2–10 gün)",100,"s"],gp:["Öğrenci grup hareketliliği (2–30 gün)",100,"p"],sp:["Kısa dönem bireysel öğrenci hareketliliği (10–29 gün)",350,"p"]},
+ VET:{js:["İşbaşı gözlem (personel, 2–60 gün)",350,"s"],tt:["Öğretme/eğitim görevlendirmesi (personel)",350,"s"],co:["Kurs ve eğitim (personel, 2–10 gün)",100,"s"],gp:["Öğrenci grup hareketliliği (2–30 gün)",100,"p"],sp:["Kısa dönem öğrenci hareketliliği / staj (10–89 gün)",350,"p"],ep:["ErasmusPro uzun dönem staj (90–365 gün)",500,"p"],sk:["Mesleki beceri yarışması (1–10 gün)",100,"p"]}};
+const ACT=new Proxy({},{get:(o,k)=>ACTS[SEC()][k]||ACTS.SCH.js,ownKeys:()=>Reflect.ownKeys(ACTS[SEC()]),getOwnPropertyDescriptor:(o,k)=>({enumerable:true,configurable:true,value:ACTS[SEC()][k]})});
+const RNGS={SCH:{s:{1:[107,191],2:[95,169],3:[84,148]},p:{1:[48,85],2:[41,74],3:[36,64]}},VET:{s:{1:[107,191],2:[95,169],3:[84,148]},p:{1:[48,127],2:[41,110],3:[36,93]}}};
+const SEC=()=>(S&&S.sector)||"SCH";
+const CODE=t=>T[t].code.replace("SCH",SEC());
+const BK=()=>SEC()==="VET"?"ka122v":"ka122";
+const AK=()=>S.type+(SEC()==="VET"?"v":"");
+const ACTQ=n=>({t:"Faaliyet "+n+" · Activities",crit:"e-Form her faaliyet türü (işbaşı gözlem, kurs, öğrenci grup hareketliliği…) için bu soruları ayrı sorar. Faaliyetin hangi hedeflere katkı sağladığı listeden işaretlenir.",q:[
+ ["a"+n+"2","Bu faaliyet için planlarınızı açıklayın: planlanan içerik ve katılımcı profilleri. Birden fazla faaliyet planlıyorsanız hepsini kapsayın.","Please describe your plans for this activity type. Please describe the planned content and profiles of participants.","Kaç kişi, hangi ülke, ne kadar süre, ne zaman; katılımcıları neden seçtiğinizi hedeflere bağlayın.",3000],
+ ["a"+n+"3","Beklenen öğrenme çıktıları: katılımcılar bu faaliyet sonucunda ne öğrenecek? (Öğrenme çıktıları faaliyetten sonra tanınmalıdır; Europass Hareketlilik Belgesi kullanılabilir.)","Please briefly describe the expected learning outcomes: what are the participants going to learn as a result of this activity type.","Ölçülebilir fiillerle yazın: “… uygulamasını derste kullanabilecek”.",1000],
+ ["a"+n+"4","Faaliyetler gerçekleştikten sonra öğrenme çıktılarını nasıl değerlendireceksiniz?","After the activities have taken place, how are you going to evaluate the learning outcomes of this activity type.","Ön-son anket, ders gözlemi, öz değerlendirme formu gibi somut araçlar.",1000],
+ ["a"+n+"6","Ev sahibi kurumları nasıl buldunuz ya da nasıl bulacaksınız?","How did you find or how are you going to find hosting organisations for this activity type?","Avrupa Okul Eğitimi Platformu (ESEP), eTwinning, Ulusal Ajans iletişim seminerleri (TCA), kardeş okullar.",0],
+ ["a"+n+"7","Bu faaliyetlere ev sahipliği yapacak kurumlarda hangi profili arıyorsunuz?","What profile of organisations are you looking for to host these activities?",null,1500],
+ ["a"+n+"8","(Yalnızca öğrenci faaliyetlerinde, refakatçi sayısı yüksekse) Refakatçi sayısının gerekçesini açıklayın.","For some of your groups of learners, you have requested a large number of accompanying persons compared to the number of participants. Please explain your request.","Bu soru form yalnızca refakatçi oranını yüksek bulursa çıkar.",1000]]});
+const SUM3=(a,b)=>[["s1","Arka plan: Bu projeye neden başvurdunuz? (İngilizce çevirisi de istenir.)","i. Background: Why did you apply for this project?",null,500],["s2","Hedefler: Projeyi uygulayarak neyi başarmak istiyorsunuz? (İngilizce çevirisi de istenir.)","ii. Objectives: What do you want to achieve by implementing the project?",null,500],["s3","Sonuçlar: Projenizin hangi sonuçları doğurmasını bekliyorsunuz? (İngilizce çevirisi de istenir.)","iii. Results: What results do you expect your project to have?",null,500]];
+const SUMK2=r=>[["z1","Hedefler: Projeyi uygulayarak neyi başarmak istiyorsunuz?","Objectives: What do you want to achieve by implementing the project?",null,500],["z2","Uygulama: Hangi faaliyetleri gerçekleştireceksiniz?","Implementation: What activities are you going to implement?",null,500],["z3","Sonuçlar: "+r,"Results: What results do you expect your project to have?",null,500]];
+const T={
+ka122:{code:"KA122-SCH",name:"Kısa dönemli hareketlilik",dl:"18 Şubat 2027, 12:00 (Brüksel saati)",grant:"Bütçe birim maliyetlerle hesaplanır",unit:"",sec:[
+ {t:"Bağlam · Context",info:1,crit:"Formun ilk sayfası. Proje başlığı (Türkçe ve İngilizce), başlangıç tarihi (formda 1 Haziran 2027 hazır gelir), süre (6–24 ay), Ulusal Ajans (TR01) ve form dili girilir. Proje türü de burada seçilir: tek kurum ya da konsorsiyum.",q:[]},
+ {t:"Proje özeti · Project summary",crit:"Formda ikinci sırada gelir, ama diğer bölümler bitince yazmak daha kolaydır. Proje kabul edilirse özet yayımlanır. Her cevabın İngilizce çevirisi de istenir.",q:SUM3()},
+ {t:"Başvuru sahibi ve katılımcı kurumlar · Applicant / Participating organisations",info:1,crit:"Başvuru sahibi kurum OID numarasıyla otomatik gelir. Ev sahibi olmayan ama uygulamada yardım edecek destekleyici bir kurumla çalışacaksanız burada “Evet” seçilip kurum eklenir; sonradan eklemek sözleşme değişikliği gerektirir.",q:[]},
+ {t:"Kurumun geçmişi · Background",crit:"Kurum türü, büyüklük ve önceki katılımlar OID kaydınızdan gelir; yalnızca bu üç açıklamayı yazarsınız.",q:[
+  ["b2","Kurumunuzun ana faaliyetleri neler?","i. What are your organisation's main activities?",null,1000],
+  ["b2b","Kurumunuzun bu başvuru alanındaki faaliyetleri neler?","ii. What are your organisation's activities in the field of this application?",null,1000],
+  ["b3","Kurumunuzun günlük çalışmasıyla ilgili öğrencileri tanımlayın: profilleri ve yaş grupları. Özellikle imkânı kısıtlı katılımcılarla düzenli çalışıp çalışmadığınızı ve nasıl çalıştığınızı belirtin.","iii. Please describe the learners concerned by your organisation's daily work. What are their profiles and age groups? In particular, please mention if you are regularly working with participants with fewer opportunities, and how?","İmkânı kısıtlı öğrencilerin oranını ve nedenlerini (ekonomik, coğrafi, engellilik vb.) yazmak kapsayıcılık puanını güçlendirir.",1500]]},
+ {t:"Proje hedefleri · Project objectives",crit:"İhtiyaç → hedef → faaliyet → değerlendirme zinciri burada kurulur. Her hedef için konu başlığı (200), açıklama ve başarı ölçümü yazılır; hedef sayısını siz belirlersiniz.",q:[
+  ["o1","Kurumunuzun bugün karşılaştığı en önemli ihtiyaçlar ve zorluklar neler? Bir Erasmus+ hareketlilik projesi kurumunuzu tüm öğrencilerinin yararına nasıl geliştirebilir? Somut örneklerle açıklayın.","What are the most important needs and challenges your organisation is currently facing? How can an Erasmus+ mobility project help improve your organisation for the benefit of all of its learners? Please illustrate your answers with concrete examples.","SWOT analizinizdeki zayıf yönleri ve tehditleri kanıtıyla (anket, sınav sonucu, devamsızlık oranı) yazın.",4000],
+  ["o3","Hedef 1 – Başlık: Ne başarmak istiyorsunuz?","Objective 1 – Title: What do you want to achieve?","Ölçülebilir yazın: “2028 Haziran'a kadar … öğretmenimizin … kullanması”.",200],
+  ["o4","Hedef 1 – Açıklama: Önceki soruda yazdığınız hangi ihtiyaç ve zorlukları, nasıl karşılıyor?","Objective 1 – Explanation: Which needs and challenges described in the previous question are addressed by this objective, and how?",null,1000],
+  ["o5","Hedef 1 – Başarının ölçülmesi: Hedefe ulaşılıp ulaşılmadığını nasıl değerlendireceksiniz?","Objective 1 – Measuring success: How are you going to evaluate if the objective has been reached?",null,1000],
+  ["o6","Hedef 2 – Başlık","Objective 2 – Title: What do you want to achieve?",null,200],
+  ["o7","Hedef 2 – Açıklama","Objective 2 – Explanation",null,1000],
+  ["o8","Hedef 2 – Başarının ölçülmesi","Objective 2 – Measuring success",null,1000],
+  ["o9","Hedef 3 – Başlık","Objective 3 – Title: What do you want to achieve?","İki ya da üç güçlü hedef genellikle yeterlidir.",200],
+  ["o10","Hedef 3 – Açıklama","Objective 3 – Explanation",null,1000],
+  ["o11","Hedef 3 – Başarının ölçülmesi","Objective 3 – Measuring success",null,1000]]},
+ ACTQ(1),ACTQ(2),
+ {t:"Bütçe · Budget",info:1,go:1,crit:"Form bu noktada bütçe tablolarını gösterir: kurumsal destek, seyahat, bireysel destek, dahil etme desteği ve olağanüstü masraflar. Tutarlar faaliyetlere girdiğiniz bilgilerden otomatik hesaplanır; burada yazı yazılmaz. Önceden tahmin için hesaplayıcıyı kullanın.",q:[]},
+ {t:"Kalite standartları · Quality standards",info:1,crit:"Erasmus kalite standartları metni okunur ve iki onay kutusu işaretlenir. Sonraki Takip bölümünün ilk sorusu bu standartların temel ilkelerini sorar.",q:[]},
+ {t:"Takip · Follow-up",crit:"Kalite standartlarına katkı, proje ekibi, sonuçların kuruma yerleşmesi ve yaygınlaştırma sorulur.",q:[
+  ["f1","Kalite standartlarının temel ilkelerine katkı için ne yapacaksınız: kapsayıcılık ve çeşitlilik, çevresel sürdürülebilirlik, dijital eğitim ve Erasmus+ kurumlar ağına aktif katılım?","What will your organisation do to contribute to the basic principles defined by the quality standards: inclusion and diversity, environmental sustainability and responsibility, digital education, and active participation in the network of Erasmus+ organisations?",null,1000],
+  ["f2","Proje ekibinizi ve görev dağılımını açıklayın (isim değil rol, pozisyon ve uzmanlık): katılımcı seçimi, hazırlık, faaliyet sırasında destek, öğrenme programlarının belirlenmesi, öğrenme çıktılarının tanınması, genel denetim ve kalite standartlarına uyum.","Please describe your project team and the division of tasks in it.",null,2000],
+  ["f3","Faaliyetlerin sonuçlarını kurumunuzun olağan çalışmasına nasıl dâhil edeceksiniz?","What will you do to integrate the results of implemented mobility activities in your organisation's regular work?",null,2000],
+  ["f4","Sonuçları kurum içinde nasıl paylaşacaksınız?","i. To share results within your organisation",null,600],
+  ["f5","Sonuçları diğer kurumlarla ve kamuoyuyla nasıl paylaşacaksınız?","ii. To share results with other organisations and the public","İlçe koordinatör grubu, zümre toplantıları, okul sitesi, eTwinning ve yerel basın.",600],
+  ["f6","AB finansmanını kamuoyuna nasıl duyuracaksınız?","iii. To publicly acknowledge European Union funding",null,600]]},
+ {t:"Ekler · Annexes",info:1,crit:"Yasal temsilcinin imzaladığı Onur Beyanı (Declaration on Honour) yüklenir.",q:[]},
+ {t:"Başvuru koşulları · Application conditions",info:1,crit:"AB değerleri, yaptırımlar, özgün içerik ve kişisel veriler için onay kutuları işaretlenir, ardından gönderim öncesi kontrol listesi gelir. Özgün içerik beyanıyla başvurunun kurum dışından ücret alan biri tarafından yazılmadığını onaylarsınız.",q:[]}]},
+ka210:{code:"KA210-SCH",name:"Küçük ölçekli ortaklık",dl:"9 Mart 2027, 12:00 (Brüksel saati)",grant:"Götürü tutar: 30.000 € veya 60.000 €",unit:"Faaliyet",lumps:[30000,60000],sec:[
+ {t:"Bağlam · Context",info:1,crit:"Proje başlığı, başlangıç tarihi (formda 1 Eylül 2027 hazır gelir), süre (6–24 ay), Ulusal Ajans, form dili ve götürü tutar (30.000 € veya 60.000 €) girilir.",q:[]},
+ {t:"Öncelikler ve konular · Priorities and topics",info:1,crit:"En uygun bir ana öncelik, isterseniz en çok iki ek öncelik ve en çok üç konu seçilir. Proje tanımının ilk sorusu bu seçimlere bağlıdır; yazmaya başlamadan önce seçin.",q:[]},
+ {t:"Proje tanımı · Project description",crit:"İlgililik ölçütü: öncelikler, ihtiyaçlar ve hedefler arasındaki bağ açık olmalı. 2027'de ilgililikten en az 21/30 puan almak gerekir.",q:[
+  ["d1","Ulaşmak istediğiniz somut hedefler ve elde etmek istediğiniz çıktılar ya da sonuçlar neler? Bu hedefler seçtiğiniz önceliklerle nasıl bağlantılı?","What are the concrete objectives you would like to achieve and outcomes or results you would like to realise? How are these objectives linked to the priorities you have selected?",null,3000],
+  ["d2","Projenizin hedef gruplarını belirtin ve tespit edilen ihtiyaçlarını açıklayın.","Please outline the target groups of your project and describe their identified needs",null,3000],
+  ["d3","Projenizin motivasyonunu açıklayın; neden finanse edilmeli?","Please describe the motivation for your project and explain why it should be funded",null,3000],
+  ["d4","Proje, katılımcı kurumların ve hedef grupların ihtiyaç ve amaçlarını nasıl karşılıyor?","How does the project address the needs and goals of the participating organisations and the target groups?",null,3000],
+  ["d5","Hedeflere ulaşmak için ulusötesi ortaklarla işbirliği yapmanın faydaları neler olacak?","What will be the benefits of cooperating with transnational partners to achieve the project objectives?","Tek başınıza yapamayacağınız şeyi gösterin: ortak okulun uzmanlığı, karşılaştırma imkânı, ortak ürün.",3000],
+  ["d6","Proje kapsayıcılık ve çeşitlilik, çevresel sürdürülebilirlik, dijital boyut ve/veya katılım ve aktif vatandaşlık gibi yatay unsurları nasıl ele alıyor?","How does the project address the horizontal aspects of inclusion and diversity, environmental sustainability, digital dimension and/or participation and civic engagement?",null,3000]]},
+ {t:"Katılımcı kurumlar ve işbirliği · Participating organisations",crit:"Önce başvuru sahibi ve ortaklar OID numaralarıyla eklenir; kurum tanıtımları OID kaydından gelir. Ardından işbirliği düzenlemeleri (Cooperation arrangements) soruları gelir.",q:[
+  ["c1","Ortaklık nasıl oluştu? Her ortak projeye hangi güçlü yönleri getirecek?","How was the partnership formed? What are the strengths that each partner will bring to the project?",null,3000],
+  ["c2","Proje boyunca sağlıklı yönetimi ve ortaklar arasında iyi işbirliği ile iletişimi nasıl sağlayacaksınız?","How will you ensure sound management of the project and good cooperation and communication between partners during project implementation?",null,3000],
+  ["c3","Hazırlık, uygulama veya takip için Erasmus+ platformlarını (eTwinning, ESEP) nasıl kullanacaksınız?","Please describe how you will use Erasmus+ platforms for preparation, implementation or follow-up of your project?",null,3000],
+  ["c4","Her ortak kurumun projedeki görev ve sorumluluklarını açıklayın.","Please describe the tasks and responsibilities of each partner organisation in the project.",null,3000]]},
+ ...[1,2].map(n=>({t:"Faaliyet "+n+" · Activity details",crit:"Her faaliyet için başlık, yer, tarih, lider kurum ve tutar girilir; faaliyet tutarlarının toplamı götürü tutara eşit olmalıdır.",q:[
+  ["v"+n+"1","Önerilen faaliyetin içeriğini açıklayın.","Describe the content of the proposed activity.",null,2000],
+  ["v"+n+"2","Bu faaliyetin hedef grubunu açıklayın. Kimler katılacak, sonuçlardan kimler yararlanacak?","Describe the target group for this activity. Who is going to take part and who is going to benefit from the results?",null,2000],
+  ["v"+n+"3","Bu faaliyet proje hedeflerine ulaşmaya nasıl yardımcı olacak?","Explain how is this activity going to help to reach the project objectives.",null,2000],
+  ["v"+n+"4","Faaliyetin beklenen sonuçlarını açıklayın.","Describe the expected results of the activity.",null,2000],
+  ["v"+n+"5","Bu faaliyete ayrılan hibe tutarını nasıl belirlediğinizi açıklayın.","Please describe how you determined the grant amount attributed to this activity.","Kişi sayısı × gün × tahmini maliyet gibi izlenebilir bir hesap yazın; aşağıdaki bütçe tablosu yardımcı olur.",4000]]})),
+ {t:"Bütçe özeti · Budget summary",info:1,go:1,crit:"Tablo, faaliyetlere girdiğiniz tutarlardan otomatik dolar; toplam götürü tutara eşit olmalıdır. Burada yazı yazılmaz. Dağılımı hesaplayıcıda deneyin.",q:[]},
+ {t:"Etki ve takip · Impact and follow-up",crit:"Etki ölçütü: ölçme yöntemi, kalıcılık ve yaygınlaştırma somut olmalı.",q:[
+  ["e1","Projenin hedeflerine ulaşıp ulaşmadığını nasıl anlayacaksınız? Nasıl ölçeceğinizi açıklayın.","How will you know if the project has achieved its objectives? Please explain how you will measure it.",null,3000],
+  ["e2","Bu projeye katılım kurumların uzun vadeli gelişimine nasıl katkı sağlayacak? Proje bittikten sonra sonuçları kullanmaya veya bazı faaliyetleri sürdürmeye devam etmeyi planlıyor musunuz?","How will the participation in this project contribute to the development of the involved organisations in the long-term? Do you have plans to continue using the results of the project or continue to implement some of the activities after the project's end?",null,3000],
+  ["e3","Sonuçların paylaşılması ve kullanılması için planlarınız: sonuçları ortaklık içinde, yerel toplulukta ve kamuoyunda nasıl duyuracaksınız, ana hedef gruplar kimler, başka hangi gruplar veya kurumlar nasıl yararlanacak?","Please describe your plans for sharing and use of project results.",null,3000]]},
+ {t:"Proje özeti · Project summary",crit:"Özet önce başvuru dilinde, sonra İngilizce yazılır ve proje kabul edilirse yayımlanır.",q:SUMK2("Projenizin hangi sonuçları doğurmasını bekliyorsunuz?")},
+ {t:"Ekler · Annexes",info:1,crit:"Yasal temsilcinin imzaladığı Onur Beyanı (Declaration on Honour) yüklenir.",q:[]},
+ {t:"Başvuru koşulları · Application conditions",info:1,crit:"AB değerleri, yaptırımlar, özgün içerik ve kişisel veriler için onay kutuları işaretlenir, ardından gönderim öncesi kontrol listesi gelir. Özgün içerik beyanıyla başvurunun kurum dışından ücret alan biri tarafından yazılmadığını onaylarsınız.",q:[]}]},
+ka220:{code:"KA220-SCH",name:"İşbirliği ortaklığı",dl:"9 Mart 2027, 12:00 (Brüksel saati)",grant:"Götürü tutar: 120.000 €, 250.000 € veya 400.000 €",unit:"İş paketi",lumps:[120000,250000,400000],sec:[
+ {t:"Projenin ilgililiği",crit:"İlgililik ölçütü en çok puanı taşır. Formda ayrıca projenin önceki bir projenin devamı olup olmadığı ve başka girişimlerle sinerjisi Evet/Hayır olarak sorulur.",q:[
+  ["r1","Proje seçilen öncelikleri nasıl ele alıyor?","How does the project address the selected priorities?",null,3000],
+  ["r2","Projenizin motivasyonunu açıklayın; neden finanse edilmeli?","Please describe the motivation for your project and explain why it should be funded.",null,3000],
+  ["r3","Ulaşmak istediğiniz hedefler ve üretmek istediğiniz somut sonuçlar neler? Bu hedefler seçtiğiniz önceliklerle nasıl bağlantılı?","What are the objectives you would like to achieve and which concrete results you would like to produce? How are these objectives linked to the priorities you have selected?",null,3000],
+  ["r5","Teklifinizi yenilikçi kılan nedir?","What makes your proposal innovative?","Ülkenizde ve ortak ülkelerde var olan uygulamalara göre neyin yeni olduğunu karşılaştırarak yazın.",2000],
+  ["r6","Teklifiniz eğitim, öğretim, gençlik ve spor alanları arasında nasıl sinerji yaratıyor ya da bu alanlarda nasıl güçlü etki potansiyeli taşıyor?","How is your proposal suitable for creating synergies between different fields of education, training, youth and sport or how does it have a strong potential impact on one or more of those fields?",null,3000],
+  ["r7","Teklifiniz, tek bir ülkede yürütülen faaliyetlerle sağlanamayacak hangi Avrupa katma değerini getiriyor?","How does the proposal bring added value at European level through results that would not be attained by activities carried out in a single country?",null,2000],
+  ["r8","Projeyle karşılamak istediğiniz ihtiyaçlar neler?","What needs do you want to address by implementing your project?",null,3000],
+  ["r9","Projenin hedef grupları kimler? Katılımcı kurumlar bu gruplarla faaliyetlerinde nasıl etkileşiyor?","What are the target groups of the project? How do the participating organisations engage with the project target groups in their activities?",null,2000],
+  ["r10","Ortaklığınızın ve hedef gruplarınızın ihtiyaçlarını nasıl belirlediniz?","How did you identify the needs of your partnership and those of your target groups?",null,2000],
+  ["r11","Proje bu ihtiyaçları nasıl karşılayacak?","How will this project address these needs?",null,2000]]},
+ {t:"Ortaklık ve işbirliği",crit:"Ortaklık kalitesi: farklı kurumların birbirini nasıl tamamladığı ve görevlerin adil dağılımı.",q:[
+  ["c1","Ortaklığınızı nasıl oluşturdunuz? Katılımcı kurumlar birbirini nasıl tamamlıyor ve işbirliklerinin katma değeri ne olacak? Varsa bağlı ortakları ve katma değerlerini açıklayın.","How did you form your partnership? How does the mix of participating organisations complement each other and what will be the added value of their collaboration in the framework of the project? If applicable, please list and describe the associated partners involved in the project and their added-value.",null,3000],
+  ["c2","Görev dağılımı nasıl ve tüm kurumların (varsa bağlı ortaklar dahil) bağlılığını ve aktif katkısını nasıl yansıtıyor?","What is the task allocation and how does it reflect the commitment and active contribution of all participating organisations (including the associated partners, if applicable)?",null,3000],
+  ["c3","Katılımcı kurumlar arasındaki koordinasyon ve iletişim mekanizmasını açıklayın.","Describe the mechanism for coordination and communication between the participating organisations (including the associated partners, if applicable).",null,3000]]},
+ {t:"İP1: Proje yönetimi",crit:"Tasarım ve uygulama kalitesi: izleme, bütçe kontrolü, risk, kapsayıcılık, dijital ve yeşil uygulamalar. Proje yönetimine ayrılan tutar da burada girilir.",q:[
+  ["m1","Proje faaliyetlerinin ilerlemesi, kalitesi ve gerçekleşmesi nasıl izlenecek? İzlemeye katılan personel, zamanlama ve sıklık nedir?","How will the progress, quality and achievement of project activities be monitored? Please give information about the involved staff, as well as the timing and frequency of the monitoring activities.",null,3000],
+  ["m2","Projede doğru bütçe kontrolünü ve zaman yönetimini nasıl sağlayacaksınız?","How will you ensure proper budget control and time management in your project?",null,3000],
+  ["m3","Uygulamaya yönelik riskler (gecikme, bütçe, anlaşmazlık vb.) için planlarınız neler?","What are your plans for handling risks for project implementation (e.g. delays, budget, conflicts, etc.)?",null,2000],
+  ["m4","Faaliyetlerin erişilebilir ve kapsayıcı tasarlanmasını nasıl sağlayacaksınız?","How will you ensure that the activities are designed in an accessible and inclusive way?",null,3000],
+  ["m5","Proje, fiziksel faaliyetleri tamamlamak ve ortaklar arası işbirliğini güçlendirmek için dijital araçları ve öğrenme yöntemlerini nasıl kullanıyor?","How does the project incorporate the use of digital tools and learning methods to complement the physical activities and to improve cooperation between partner organisations?",null,3000],
+  ["m6","Proje, farklı aşamalarında yeşil uygulamaları nasıl içeriyor?","How does the project incorporate green practices in different project phases?",null,3000],
+  ["m7","Proje, farklı aşamalarında katılımı ve aktif vatandaşlığı nasıl teşvik ediyor?","How does the project encourage participation and civic engagement in different project phases?",null,3000]]},
+ {t:"İP2: İş paketi",crit:"Her iş paketi için bu sorular tekrarlanır; iş paketindeki her faaliyet için ayrıca başlık, yer, tarih, lider kurum, tutar ve beklenen sonuç (250 karakter) girilir.",q:[
+  ["w1","Bu iş paketinin özel hedefleri neler ve projenin genel hedeflerine nasıl katkı sağlıyor?","What are the specific objectives of this work package and how do they contribute to the general objectives of the project?",null,2000],
+  ["w2","Bu iş paketinin ana sonuçları neler olacak?","What will be the main results of this work package?",null,2000],
+  ["w3","Hedeflere ulaşmayı ve sonuçların kalitesini ölçmek için hangi nitel göstergeleri kullanacaksınız?","What qualitative indicators will you use to measure the level of the achievement of the work package objectives and the quality of the results?",null,2000],
+  ["w4","Aynı amaçla hangi nicel göstergeleri kullanacaksınız?","What quantitative indicators will you use to measure the level of the achievement of the work package objectives and the quality of the results?",null,2000],
+  ["w5","Her ortak kurumun bu iş paketindeki görev ve sorumluluklarını açıklayın.","Please describe the tasks and responsibilities of each partner organisation in the work package.",null,2000],
+  ["w6","Bu iş paketine ayrılan tutarı nasıl belirlediniz? Maliyet etkin olduğunu nasıl doğruladınız?","How did you determine the amount allocated to this work package? How did you verify that it is cost-effective?",null,5000],
+  ["w8","Önerilen faaliyetlerin içeriğini açıklayın.","Describe the content of the proposed activities.",null,2000],
+  ["w9","Bu faaliyetler iş paketi hedeflerine ulaşmaya nasıl yardımcı olacak?","Explain how these activities are going to help reach the WP objectives.",null,2000],
+  ["w10","Faaliyetlerin beklenen sonuçlarını açıklayın.","Describe the expected results of the activities",null,2000],
+  ["w11","Beklenen katılımcı sayısı ve profili.","Expected number and profile of participants.",null,2000]]},
+ {t:"Etki ve yaygınlaştırma",crit:"Etki ölçütü: ölçme yöntemi, sürdürülebilirlik ve etkinin düzeyi (yerel, bölgesel, ulusal, Avrupa).",q:[
+  ["e1","Proje hedeflerine ulaşılıp ulaşılmadığını nasıl değerlendireceksiniz?","How are you going to assess if the project objectives have been achieved?",null,3000],
+  ["e2","Projenin sürdürülebilirliğini nasıl sağlayacaksınız: katılım kurumların uzun vadeli gelişimine nasıl katkı sağlayacak, proje bittikten sonra sonuçları kullanmaya veya bazı faaliyetleri sürdürmeye nasıl devam edeceksiniz?","Explain how you will ensure the sustainability of the project.",null,3000],
+  ["e3","Proje sonuçlarını nasıl yaygınlaştırmayı planlıyorsunuz?","How do you plan to disseminate the result of the project?",null,3000],
+  ["e4","Beklenen sonuçlar seçtiğiniz düzey(ler)de nasıl etki yaratacak?","Please explain in what way the expected results will generate impact for the chosen level(s).",null,3000]]},
+ {t:"Proje özeti",crit:"Özet önce başvuru dilinde, sonra İngilizce yazılır ve proje kabul edilirse yayımlanır.",q:SUMK2("Hangi proje sonuçlarını ve diğer çıktıları bekliyorsunuz?")}]}
+};
+
+delete T.ka220;
+const KEY="faiz-atolye-v2";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+S=S||{};
+S.type=T[S.type]?S.type:"ka122";S.sector=S.sector||"SCH";S.p=S.p||{lang:"Türkçe"};S.ans=S.ans||{};S.bud=S.bud||{};
+for(const k in T){S.ans[k]=S.ans[k]||{};S.ans[k+"v"]=S.ans[k+"v"]||{}}
+if(!S.bud.ka122)S.bud.ka122={rows:[
+ 
+ ],prep:0,incl:0,rates:{s:{1:153,2:135,3:118},p:{1:85,2:74,3:64}}};
+if(!S.bud.ka122v)S.bud.ka122v={rows:[
+ 
+ ],prep:0,incl:0,rates:{s:{1:153,2:135,3:118},p:{1:121,2:105,3:88}}};
+if(!S.bud.ka210)S.bud.ka210={lump:30000,rows:[{n:"Faaliyet 1",a:0},{n:"Faaliyet 2",a:0}]};
+if(!S.bud.ka220)S.bud.ka220={lump:250000,rows:[{n:"İP1: Proje yönetimi",a:40000},{n:"İP2",a:0}]};
+const TRR={ka122:{s:{1:153,2:135,3:118},p:{1:85,2:74,3:64}},ka122v:{s:{1:153,2:135,3:118},p:{1:121,2:105,3:88}}};
+for(const k in TRR){if(S.bud[k]&&S.bud[k].rv!==2){S.bud[k].rates=JSON.parse(JSON.stringify(TRR[k]));S.bud[k].rv=2}}
+let tm;
+const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>Math.round(n).toLocaleString("tr-TR")+" €";
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
+const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast("Kopyalandı")}catch(e){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Kopyalandı")}catch(e2){toast("Kopyalanamadı")}a.remove()}};
+const allQ=t=>T[t].sec.flatMap((s,i)=>s.q.map(q=>({q,s,i})));
+
+function tabs(){for(const x of document.querySelectorAll("[data-sec]"))x.setAttribute("aria-pressed",x.dataset.sec===SEC());$("tabs").innerHTML=Object.keys(T).map(k=>`<button class="tab" role="tab" aria-selected="${k===S.type}" data-t="${k}"><b>${CODE(k)}</b><span>${T[k].name}</span></button>`).join("")}
+function meta(){const t=T[S.type];$("meta").innerHTML=`<span>Son başvuru: <b>${t.dl}</b></span><span>${t.grant}</span><span>${allQ(S.type).length} soru</span>`}
+
+function form(){
+ const t=T[S.type],A=S.ans[AK()];
+ $("form").innerHTML=t.sec.map((s,i)=>s.info?`<section class="sec info" id="sec${i}"><h2>${esc(s.t)}</h2><p class="crit">${esc(s.crit)}</p>${s.go?'<a class="btn" href="#budSec">Bütçe hesaplayıcısına git</a>':""}</section>`:`<section class="sec" id="sec${i}"><h2>${esc(s.t)}</h2><p class="crit">${esc(s.crit)}</p>${s.q.map(q=>{const lim=q[4]??L,v=A[q[0]]||"";return `<div class="q"><h3>${esc(q[1])}</h3><div class="en">${esc(q[2])}</div>${q[3]?`<p class="tip">${esc(q[3])}</p>`:""}<label class="f" for="q_${q[0]}" style="position:absolute;left:-9999px">Cevap</label><textarea id="q_${q[0]}" data-q="${q[0]}" data-lim="${lim}" rows="${lim&&lim<1200?3:6}" placeholder="Cevabınızı buraya yazın veya yapıştırın">${esc(v)}</textarea><div class="row"><span class="cnt" id="c_${q[0]}"></span><button class="btn" data-ai="${q[0]}">Yapay zekâ komutunu kopyala</button></div></div>`}).join("")}</section>`).join("");
+ allQ(S.type).forEach(({q})=>cnt(q[0]));idx();
+}
+function cnt(id){const el=$("q_"+id),c=$("c_"+id);if(!el||!c)return;const n=el.value.length,l=+el.dataset.lim;c.textContent=n.toLocaleString("tr-TR")+(l?" / "+l.toLocaleString("tr-TR"):"")+" karakter";c.classList.toggle("over",l>0&&n>l)}
+function idx(){
+ const t=T[S.type],A=S.ans[AK()];let done=0,tot=0;
+ $("idx").innerHTML=t.sec.map((s,i)=>{if(s.info)return `<a href="#sec${i}" class="inf"><span>${esc(s.t)}</span><small>bilgi</small></a>`;const d=s.q.filter(q=>(A[q[0]]||"").trim()).length;done+=d;tot+=s.q.length;return `<a href="#sec${i}" class="${d===s.q.length?"done":""}"><span>${esc(s.t)}</span><small>${d}/${s.q.length}</small></a>`}).join("");
+ $("prog").style.width=(tot?done/tot*100:0)+"%";
+}
+function prompt(id){
+ const t=T[S.type],x=allQ(S.type).find(o=>o.q[0]===id),q=x.q,P=S.p,lim=q[4]??L,cur=(S.ans[AK()][id]||"").trim();
+ return `Erasmus+ ${CODE(S.type)} (${t.name}) başvurusu hazırlıyorum. e-Form'daki aşağıdaki soruyu ${P.lang||"Türkçe"} olarak yanıtla.
+
+Bölüm: ${x.s.t}
+Soru: ${q[1]}
+Formdaki asıl soru: ${q[2]}
+Değerlendirmede dikkat edilen: ${x.s.crit}
+
+Kurallar:
+${lim?`- En fazla ${lim} karakter (boşluklar dahil).`:"- Kısa ve öz yaz."}
+- Yalnızca aşağıdaki bilgileri kullan; bilmediğin sayı, tarih ya da adı uydurma, eksik yerleri [köşeli parantez] ile bırak.
+- Okulumuza özgü, somut ve ölçülebilir yaz; genel ve süslü ifadelerden kaçın.
+- Diğer bölümlerle tutarlı ol: ihtiyaç, hedef, faaliyet ve değerlendirme birbirine bağlansın.
+
+OKUL: ${P.name||"[okul adı]"}
+KURUM PROFİLİ:
+${P.prof||"[eklenmedi]"}
+SWOT / İHTİYAÇLAR:
+${P.swot||"[eklenmedi]"}
+STRATEJİK PLAN HEDEFLERİ:
+${P.plan||"[eklenmedi]"}
+PROJE FİKRİ:
+${P.idea||"[eklenmedi]"}${cur?`
+
+MEVCUT TASLAĞIM (geliştir ve kısalt):
+${cur}`:""}`;
+}
+
+/* ---------- budget ---------- */
+function ka1calc(r,R){
+ const a=ACT[r.a],kind=a[2],n=+r.n||0,acc=kind==="p"?(+r.acc||0):0,band=BANDS[r.b];
+ const os=a[1]*n,tr=(r.green?band[1]:band[2])*(n+acc);
+ const days=(+r.d||0)+Math.min(+r.td||0,r.green?6:2);
+ const per=rate=>Math.min(days,14)*rate+Math.max(days-14,0)*Math.round(rate*.7);
+ const is=per(R[kind][r.g])*n+per(R.s[r.g])*acc;
+ const cf=r.a==="co"?80*Math.min(+r.cd||0,10)*n:0;
+ return{os,tr,is,cf,tot:os+tr+is+cf,days};
+}
+function budget(){
+ const t=T[S.type];$("budTitle").textContent=CODE(S.type)+" bütçesi";
+ if(S.type==="ka122"){
+  const B=S.bud[BK()];
+  $("budSub").textContent="Her satır bir hareketlilik akışıdır: aynı türde, aynı ülkeye, aynı sürede giden katılımcılar. “Akış ekle” ile hareketlilik akışlarınızı girin."+(SEC()==="VET"?" ErasmusPro için Ulusal Ajans ayrı bir tutar belirleyebilir; tabloyla karşılaştırın.":"");
+  $("budIn").innerHTML=B.rows.map((r,i)=>{const kind=ACT[r.a][2];return `<div class="flow"><div class="fh"><b>Akış ${i+1}</b><button class="x" data-del="${i}">Sil</button></div><div class="fg">
+  <div class="w2"><label for="r${i}lbl">Açıklama</label><input type="text" id="r${i}lbl" data-r="${i}" data-k="lbl" value="${esc(r.lbl)}"></div>
+  <div class="w2"><label for="r${i}a">Faaliyet türü</label><select id="r${i}a" data-r="${i}" data-k="a">${Object.entries(ACT).map(([k,v])=>`<option value="${k}" ${k===r.a?"selected":""}>${v[0]}</option>`).join("")}</select></div>
+  <div class="w2"><label for="r${i}g">Ev sahibi ülke grubu</label><select id="r${i}g" data-r="${i}" data-k="g">${[1,2,3].map(g=>`<option value="${g}" ${g==r.g?"selected":""}>${G[g].slice(0,60)}…</option>`).join("")}</select></div>
+  <div class="w2"><label for="r${i}b">Mesafe bandı (tek yön)</label><select id="r${i}b" data-r="${i}" data-k="b">${BANDS.map((b,j)=>`<option value="${j}" ${j==r.b?"selected":""}>${b[0]}</option>`).join("")}</select></div>
+  <div><label for="r${i}n">${kind==="p"?"Öğrenci":"Katılımcı"} sayısı</label><input type="number" min="0" id="r${i}n" data-r="${i}" data-k="n" value="${r.n}"></div>
+  ${kind==="p"?`<div><label for="r${i}acc">Refakatçi sayısı</label><input type="number" min="0" id="r${i}acc" data-r="${i}" data-k="acc" value="${r.acc||0}"></div>`:""}
+  <div><label for="r${i}d">Faaliyet günü</label><input type="number" min="0" id="r${i}d" data-r="${i}" data-k="d" value="${r.d}"></div>
+  <div><label for="r${i}td">Yol günü (en çok ${r.green?6:2})</label><input type="number" min="0" max="${r.green?6:2}" id="r${i}td" data-r="${i}" data-k="td" value="${r.td}"></div>
+  ${r.a==="co"?`<div><label for="r${i}cd">Kurs günü (en çok 10)</label><input type="number" min="0" max="10" id="r${i}cd" data-r="${i}" data-k="cd" value="${r.cd}"></div>`:""}
+  <div class="chk"><input type="checkbox" id="r${i}gr" data-r="${i}" data-k="green" ${r.green?"checked":""}><label for="r${i}gr">Yeşil seyahat</label></div>
+  </div><div class="ftot" id="ft${i}"></div></div>`}).join("")+
+  `<button class="btn" id="addRow">Akış ekle</button>
+  <div class="flow" style="margin-top:14px"><div class="fh"><b>Diğer kalemler</b></div><div class="fg">
+   <div class="w2"><label for="prep">Hazırlık ziyareti katılımcısı (en çok 3 × 680 €)</label><input type="number" min="0" max="3" id="prep" data-o="prep" value="${B.prep}"></div>
+   <div class="w2"><label for="incl">İmkânı kısıtlı katılımcı sayısı (kurum için 125 €)</label><input type="number" min="0" id="incl" data-o="incl" value="${B.incl}"></div></div>
+   <p class="note">Katılımcılar için dahil etme desteği ve olağanüstü masraflar gerçek maliyetle istenir; burada hesaplanmaz.</p></div>
+  <details class="flow"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">Günlük bireysel destek oranları</summary>
+   <p class="note">Varsayılan değerler Türkiye Ulusal Ajansı'nın (TR01) 2027 tutarlarıdır; Aralık 2026'da 2027 e-Formundan okunmuştur. Gri yazılar Program Rehberi'ndeki aralıktır. 15. günden sonra günlük tutar %70'e iner; yol günleri ve refakatçiler de aynı kurala tabidir. Refakatçiler personel tutarından destek alır.</p>
+   <div class="scroll"><table class="rt"><thead><tr><th>Ülke grubu</th><th>Personel (€/gün)</th><th>Öğrenci (€/gün)</th></tr></thead><tbody>${[1,2,3].map(g=>`<tr><td>${g}. grup</td><td><input type="number" aria-label="Personel ${g}. grup" data-rate="s${g}" value="${B.rates.s[g]}"> <span class="note">${RNGS[SEC()].s[g].join("–")}</span></td><td><input type="number" aria-label="Öğrenci ${g}. grup" data-rate="p${g}" value="${B.rates.p[g]}"> <span class="note">${RNGS[SEC()].p[g].join("–")}</span></td></tr>`).join("")}</tbody></table></div>
+   <p class="note">${G[1]}.<br>${G[2]}.<br>${G[3]}.</p></details>`;
+ } else {
+  const B=S.bud[S.type];
+  $("budSub").textContent=`${CODE(S.type)} projelerinde hibe, seçtiğiniz götürü tutardır. Tutarı ${t.unit.toLowerCase()} başına bölün; e-Form toplamın götürü tutara eşit olmasını ister.`;
+  $("budIn").innerHTML=`<div class="flow"><label class="f" for="lump">Götürü tutar</label><select id="lump">${t.lumps.map(l=>`<option value="${l}" ${l==B.lump?"selected":""}>${eur(l)}</option>`).join("")}</select></div>`+
+  B.rows.map((r,i)=>`<div class="flow"><div class="fg"><div class="w2"><label for="l${i}n">${t.unit} ${i+1}</label><input type="text" id="l${i}n" data-l="${i}" data-k="n" value="${esc(r.n)}"></div><div><label for="l${i}a">Tutar (€)</label><input type="number" min="0" step="500" id="l${i}a" data-l="${i}" data-k="a" value="${r.a}"></div><div style="display:flex;align-items:end"><button class="x" data-ldel="${i}">Sil</button></div></div></div>`).join("")+
+  `<button class="btn" id="addL">${t.unit} ekle</button>`;
+ }
+ result();
+}
+function result(){
+ const t=T[S.type];
+ if(S.type==="ka122"){
+  const B=S.bud[BK()],R=B.rates;let os=0,tr=0,is=0,cf=0,course=0;
+  B.rows.forEach((r,i)=>{const c=ka1calc(r,R);os+=c.os;tr+=c.tr;is+=c.is;cf+=c.cf;if(r.a==="co")course+=c.tot;const f=$("ft"+i);if(f)f.innerHTML=`Kurumsal ${eur(c.os)} · Seyahat ${eur(c.tr)} · Bireysel ${eur(c.is)} (${c.days} gün)${c.cf?` · Kurs ücreti ${eur(c.cf)}`:""} · <b>Toplam ${eur(c.tot)}</b>`});
+  const pv=Math.min(+B.prep||0,3)*680,inc=(+B.incl||0)*125,tot=os+tr+is+cf+pv+inc;
+  const cap=tot<=50000?20000:tot*.4;
+  const parts=[["Kurumsal destek",os],["Seyahat",tr],["Bireysel destek",is],["Kurs ücreti",cf],["Hazırlık ziyareti",pv],["Dahil etme (kurum)",inc]].filter(p=>p[1]>0);
+  $("res").innerHTML=`<div class="lbl">Tahmini hibe</div><div class="fig-n">${eur(tot)}</div><div class="brk">${parts.map(p=>`<div><span>${p[0]}</span><b>${eur(p[1])}</b><em><i style="width:${tot?p[1]/tot*100:0}%"></i></em></div>`).join("")}</div>`+
+  (course?`<div class="warnbox">${course>cap?"⚠ ":""}Kurs ve eğitim toplamı ${eur(course)}. Sınır: ${tot<=50000?"50.000 €'ya kadar projelerde 20.000 €":"hibenin %40'ı, "+eur(cap)}.${course>cap?" Sınır aşılıyor; kurs akışlarını azaltın.":""}</div>`:"");
+ } else {
+  const B=S.bud[S.type],sum=B.rows.reduce((a,r)=>a+(+r.a||0),0),left=B.lump-sum;
+  $("res").innerHTML=`<div class="lbl">Götürü tutar</div><div class="fig-n">${eur(B.lump)}</div><div class="brk">${B.rows.map(r=>`<div><span>${esc(r.n||t.unit)}</span><b>${eur(+r.a||0)}</b><em><i style="width:${Math.min(100,(+r.a||0)/B.lump*100)}%"></i></em></div>`).join("")}</div><div class="warnbox">${left===0?"Dağıtım tamam: toplam götürü tutara eşit.":left>0?"Dağıtılacak kalan: <b>"+eur(left)+"</b>":"Toplam "+eur(-left)+" fazla; tutarları azaltın."}</div>`;
+ }
+}
+
+/* ---------- export ---------- */
+function plain(){
+ const t=T[S.type],A=S.ans[AK()];
+ return `${CODE(S.type)} – ${t.name}\n${S.p.name||""}\n\n`+t.sec.filter(s=>!s.info).map(s=>`== ${s.t} ==\n\n`+s.q.map(q=>`${q[1]}\n${(A[q[0]]||"").trim()||"[boş]"}\n`).join("\n")).join("\n")+`\n== Bütçe ==\n${$("res").innerText}`;
+}
+function html(){
+ const t=T[S.type],A=S.ans[AK()];
+ return `<html><head><meta charset="utf-8"><title>${CODE(S.type)}</title><style>body{font-family:Calibri,Arial;font-size:11pt}h1{font-size:18pt}h2{font-size:14pt;color:#0d2f8f}h3{font-size:11pt;margin-bottom:2pt}.en{color:#666;font-style:italic;font-size:9pt}</style></head><body><h1>${CODE(S.type)} – ${esc(t.name)}</h1><p>${esc(S.p.name||"")}</p>`+t.sec.filter(s=>!s.info).map(s=>`<h2>${esc(s.t)}</h2>`+s.q.map(q=>`<h3>${esc(q[1])}</h3><div class="en">${esc(q[2])}</div><p>${esc((A[q[0]]||"").trim()||"[boş]").replace(/\n/g,"<br>")}</p>`).join("")).join("")+`<h2>Bütçe</h2><p>${esc($("res").innerText).replace(/\n/g,"<br>")}</p></body></html>`;
+}
+
+/* ---------- gerçek .docx üretimi (kütüphanesiz) ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){
+ const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const [n,s] of files){
+  const nb=enc.encode(n),d=enc.encode(s),c=crc32(d);
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+  h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,d);
+  const e=new DataView(new ArrayBuffer(46));
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint16(14,0x21,true);
+  e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+  cd.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+d.length;
+ }
+ const cdSize=cd.reduce((a,b)=>a+b.length,0),end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+ const all=[...parts,...cd,new Uint8Array(end.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out;
+}
+function docx(){
+ const t=T[S.type],A=S.ans[AK()];
+ const X=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const R=(s,o={})=>{const pr=(o.b?"<w:b/>":"")+(o.i?"<w:i/>":"")+(o.c?`<w:color w:val="${o.c}"/>`:"")+(o.sz?`<w:sz w:val="${o.sz}"/>`:"");return `<w:r>${pr?`<w:rPr>${pr}</w:rPr>`:""}<w:t xml:space="preserve">${X(s)}</w:t></w:r>`};
+ const P=(s,o={},st)=>`<w:p>${st?`<w:pPr><w:pStyle w:val="${st}"/></w:pPr>`:""}${R(s,o)}</w:p>`;
+ const L=(s,o)=>String(s).split(/\r?\n/).map(l=>P(l,o)).join("");
+ let b=P(CODE(S.type)+" – "+t.name,{},"Title");
+ if(S.p.name)b+=P(S.p.name,{b:1});
+ for(const s of t.sec.filter(x=>!x.info)){b+=P(s.t,{},"Heading1");
+  for(const q of s.q){const a=(A[q[0]]||"").trim();b+=P(q[1],{},"Heading2")+P(q[2],{i:1,c:"666666",sz:18})+(a?L(a):P("[boş]",{c:"999999"}))}}
+ b+=P("Bütçe",{},"Heading1")+L(($("res")&&$("res").innerText)||"");
+ const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const sty=(id,name,rpr,ppr,based)=>`<w:style w:type="paragraph"${id==="Normal"?' w:default="1"':""} w:styleId="${id}"><w:name w:val="${name}"/>${based?`<w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>`:"<w:qFormat/>"}${ppr?`<w:pPr>${ppr}</w:pPr>`:""}${rpr?`<w:rPr>${rpr}</w:rPr>`:""}</w:style>`;
+ return zipStore([
+  ["[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+  ["_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+  ["word/_rels/document.xml.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+  ["word/styles.xml",H+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>`+
+   sty("Normal","Normal","","",false)+
+   sty("Title","Title",'<w:b/><w:color w:val="0D2F8F"/><w:sz w:val="40"/>','<w:spacing w:after="240"/>',true)+
+   sty("Heading1","heading 1",'<w:b/><w:color w:val="0D2F8F"/><w:sz w:val="30"/>','<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/>',true)+
+   sty("Heading2","heading 2",'<w:b/><w:sz w:val="23"/>','<w:keepNext/><w:spacing w:before="240" w:after="40"/><w:outlineLvl w:val="1"/>',true)+
+   `</w:styles>`],
+  ["word/document.xml",H+`<w:document ${W}><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+ ]);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("input",e=>{
+ const el=e.target,d=el.dataset;
+ if(d.q){S.ans[AK()][d.q]=el.value;cnt(d.q);idx();save()}
+ else if(d.p){S.p[d.p]=el.value;save()}
+ else if(d.r!==undefined){const r=S.bud[BK()].rows[d.r];if(d.k==="green"){r.green=el.checked;if(!r.green)r.td=Math.min(+r.td||0,2);budget()}else if(d.k==="a"){r.a=el.value;budget()}else if(d.k==="lbl"){r.lbl=el.value}else{r[d.k]=+el.value||0;result()}save()}
+ else if(d.o){S.bud[BK()][d.o]=+el.value||0;result();save()}
+ else if(d.rate){S.bud[BK()].rates[d.rate[0]][d.rate[1]]=+el.value||0;result();save()}
+ else if(d.l!==undefined){const r=S.bud[S.type].rows[d.l];r[d.k]=d.k==="a"?(+el.value||0):el.value;result();save()}
+ else if(el.id==="lump"){S.bud[S.type].lump=+el.value;result();save()}
+});
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d.r!==undefined&&(d.k==="g"||d.k==="b")){S.bud[BK()].rows[d.r][d.k]=+e.target.value;result();save()}});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.sec){S.sector=d.sec;save();render()}
+ else if(d.t){S.type=d.t;save();render();document.querySelector(".tabs").scrollIntoView({block:"nearest"})}
+ else if(d.ai){copy(prompt(d.ai))}
+ else if(d.del!==undefined){S.bud[BK()].rows.splice(+d.del,1);budget();save()}
+ else if(d.ldel!==undefined){S.bud[S.type].rows.splice(+d.ldel,1);budget();save()}
+ else if(b.id==="addRow"){S.bud[BK()].rows.push({a:"js",g:1,b:2,green:false,n:2,acc:0,d:5,td:2,cd:0,lbl:"Yeni akış"});budget();save()}
+ else if(b.id==="addL"){const t=T[S.type],B=S.bud[S.type];B.rows.push({n:(S.type==="ka220"?"İP":t.unit+" ")+(B.rows.length+1),a:0});budget();save()}
+ else if(b.id==="cpAll"){copy(plain())}
+ else if(b.id==="dlDoc"&&DL){DL.save({filename:CODE(S.type)+"-taslak.docx",data:docx()}).then(()=>toast("Word dosyası kaydedildi")).catch(er=>toast(er&&er.code==="declined"?"İndirme iptal edildi":"İndirilemedi; Tümünü kopyala'yı kullanın"))}
+ else if(b.id==="dlDoc"){try{const u=URL.createObjectURL(new Blob([docx()],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));const a=document.createElement("a");a.href=u;a.download=CODE(S.type)+"-taslak.docx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast("Word dosyası indirildi")}catch(err){toast("İndirilemedi; Tümünü kopyala'yı kullanın")}}
+ else if(b.id==="clr"){if(b.dataset.sure){S.ans[AK()]={};save();form();b.textContent="Bu türdeki cevapları temizle";delete b.dataset.sure}else{b.dataset.sure=1;b.textContent="Emin misiniz? Tekrar tıklayın";setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent="Bu türdeki cevapları temizle"}},4000)}}
+});
+let DL=null;
+try{window.claude?.use?.("downloads").then(n=>{DL=n}).catch(()=>{})}catch(e){}
+function render(){tabs();meta();form();budget()}
+for(const el of document.querySelectorAll("[data-p]"))el.value=S.p[el.dataset.p]||el.value;
+render();
+}
+</script>
+</body>
+</html>
